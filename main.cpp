@@ -142,11 +142,93 @@ public:
 // PHAN 2: CAC LOP BIEU GIA
 // ==================================================
 
+// Lop BieuGia la lop cha truu tuong
+class BieuGia {
+public:
+    virtual ~BieuGia() {}
+
+    // Ham tinh tien nuoc theo so m3 tieu thu
+    virtual double tinhTien(int m3) = 0;
+
+    // Ham lay ten bieu gia
+    virtual string tenBieuGia() = 0;
+};
+
+
+// Bieu gia bac thang
+class BacThang : public BieuGia {
+public:
+    double tinhTien(int m3) {
+        if (m3 <= 10) {
+            return m3 * 6000;
+        }
+
+        if (m3 <= 20) {
+            return 10 * 6000 + (m3 - 10) * 7500;
+        }
+
+        return 10 * 6000 + 10 * 7500
+               + (m3 - 20) * 9000;
+    }
+
+    string tenBieuGia() {
+        return "Bac thang";
+    }
+};
+
+
+// Bieu gia mot gia co dinh
+class MotGia : public BieuGia {
+public:
+    double tinhTien(int m3) {
+        return m3 * 7000;
+    }
+
+    string tenBieuGia() {
+        return "Mot gia";
+    }
+};
+
+
+// Bieu gia theo mua kho
+class TheoMuaKho : public BieuGia {
+public:
+    double tinhTien(int m3) {
+        BacThang bg;
+
+        // Gia mua kho cao hon 20% so voi gia bac thang
+        return bg.tinhTien(m3) * 1.2;
+    }
+
+    string tenBieuGia() {
+        return "Theo mua kho";
+    }
+};
 
 // ==================================================
 // PHAN 3: LOP DONG HO NUOC
 // ==================================================
 
+class DongHo {
+private:
+    int chiSo;
+
+public:
+    // Khoi tao chi so dong ho
+    DongHo(int cs = 0) {
+        chiSo = cs;
+    }
+
+    // Lay chi so dong ho
+    int getChiSo() {
+        return chiSo;
+    }
+
+    // Nap chong toan tu tru de tinh luong nuoc tieu thu
+    int operator-(const DongHo& dh) const {
+        return chiSo - dh.chiSo;
+    }
+};
 
 // ==================================================
 // PHAN 4: LOP HOA DON
