@@ -805,11 +805,149 @@ public:
 // PHAN 7: CAC HAM NHAP DU LIEU
 // ==================================================
 
+// Ham nhap so nguyen va kiem tra du lieu
+int nhapSo(string thongBao) {
+    int x;
+
+    while (true) {
+        cout << thongBao;
+
+        if (cin >> x) {
+            cin.ignore(10000, '\n');
+            return x;
+        }
+
+        // Neu nhap sai thi xoa loi va nhap lai
+        cin.clear();
+        cin.ignore(10000, '\n');
+
+        cout << "Du lieu khong hop le! Vui long nhap lai.\n";
+    }
+}
+
+
+// Ham nhap chuoi co the chua khoang trang
+string nhapChuoi(string thongBao) {
+    string s;
+
+    cout << thongBao;
+    getline(cin, s);
+
+    return s;
+}
+
+
+// Ham nhap va tao khach hang moi
+void themKhachHang(QuanLyNuoc& ql) {
+    string ma, ten, dc;
+    int loai;
+
+    cout << "\n========== THEM KHACH HANG ==========\n";
+
+    ma = nhapChuoi("Nhap ma khach hang: ");
+    ten = nhapChuoi("Nhap ho ten: ");
+    dc = nhapChuoi("Nhap dia chi: ");
+
+    cout << "\n1. Khach hang sinh hoat\n";
+    cout << "2. Ho ngheo\n";
+    cout << "3. Ho kinh doanh\n";
+    cout << "4. Ho san xuat\n";
+
+    loai = nhapSo("Chon loai khach hang: ");
+
+    // Goi Factory de tao doi tuong khach hang
+    KhachHang* kh = KhachHangFactory::taoKhachHang(
+        loai, ma, ten, dc
+    );
+
+    if (kh == NULL) {
+        cout << "Loai khach hang khong hop le!\n";
+        return;
+    }
+
+    ql.themKhachHang(kh);
+}
 
 // ==================================================
 // PHAN 8: HAM MAIN - MENU CHUONG TRINH
 // ==================================================
 
 int main() {
+    QuanLyNuoc ql;
+
+    int chon = -1;
+
+    do {
+        cout << "\n========== QUAN LY HOA DON NUOC ==========\n";
+
+        cout << "1. Them khach hang\n";
+        cout << "2. Nhap chi so dong ho ky moi\n";
+        cout << "3. Tinh va in hoa don mot khach hang\n";
+        cout << "4. Tinh hoa don toan bo\n";
+        cout << "5. Doi bieu gia\n";
+        cout << "6. Danh sach ho no\n";
+        cout << "7. Thong ke tong thu\n";
+        cout << "8. Hien thi danh sach khach hang\n";
+        cout << "9. Thanh toan hoa don\n";
+        cout << "0. Thoat\n";
+
+        chon = nhapSo("Nhap lua chon: ");
+
+        switch (chon) {
+        case 1:
+            // Them khach hang moi
+            themKhachHang(ql);
+            break;
+
+        case 2:
+            // Nhap chi so dong ho cua ky moi
+            ql.nhapChiSo();
+            break;
+
+        case 3:
+            // Lap hoa don cho mot khach hang
+            ql.lapHoaDonMotKhach();
+            break;
+
+        case 4:
+            // Lap hoa don cho tat ca khach hang
+            ql.lapHoaDonToanBo();
+            break;
+
+        case 5:
+            // Thay doi bieu gia nuoc
+            ql.doiBieuGia();
+            break;
+
+        case 6:
+            // Hien thi danh sach khach hang con no
+            ql.danhSachHoNo();
+            break;
+
+        case 7:
+            // Thong ke tong tien da thu
+            ql.thongKeTongThu();
+            break;
+
+        case 8:
+            // Hien thi danh sach khach hang
+            ql.hienThiDanhSachKH();
+            break;
+
+        case 9:
+            // Cap nhat trang thai thanh toan hoa don
+            ql.thanhToanHoaDon();
+            break;
+
+        case 0:
+            cout << "Ket thuc chuong trinh!\n";
+            break;
+
+        default:
+            cout << "Lua chon khong hop le!\n";
+        }
+
+    } while (chon != 0);
+
     return 0;
 }
