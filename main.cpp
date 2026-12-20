@@ -234,6 +234,145 @@ public:
 // PHAN 4: LOP HOA DON
 // ==================================================
 
+class HoaDon {
+private:
+    int maHD;
+
+    string maKH;
+    string hoTen;
+    string loaiKH;
+
+    int chiSoCu;
+    int chiSoMoi;
+    int soM3;
+
+    double tienNuoc;
+    double phiMT;
+    double uuDai;
+    double tienVAT;
+    double tongTien;
+
+    // false: chua thanh toan, true: da thanh toan
+    bool daThanhToan;
+
+public:
+    // Khoi tao hoa don
+    HoaDon() {
+        maHD = 0;
+
+        chiSoCu = 0;
+        chiSoMoi = 0;
+        soM3 = 0;
+
+        tienNuoc = 0;
+        phiMT = 0;
+        uuDai = 0;
+        tienVAT = 0;
+        tongTien = 0;
+
+        daThanhToan = false;
+    }
+
+    // Tinh cac khoan tien cua hoa don
+    void tinhHoaDon(int ma, KhachHang* kh,
+                    int cu, int moi, BieuGia* bg) {
+
+        maHD = ma;
+
+        // Lay thong tin khach hang
+        maKH = kh->getMaKH();
+        hoTen = kh->getHoTen();
+        loaiKH = kh->getLoaiKH();
+
+        chiSoCu = cu;
+        chiSoMoi = moi;
+
+        // Su dung toan tu tru de tinh so m3 nuoc
+        DongHo dhMoi(moi);
+        DongHo dhCu(cu);
+
+        soM3 = dhMoi - dhCu;
+
+        // Tinh tien nuoc theo bieu gia dang duoc chon
+        tienNuoc = bg->tinhTien(soM3);
+
+        // Tinh phi moi truong
+        phiMT = kh->phiMoiTruong(tienNuoc);
+
+        // Tinh so m3 thuoc bac 1
+        int m3Bac1 = soM3;
+
+        if (m3Bac1 > 10) {
+            m3Bac1 = 10;
+        }
+
+        // Tinh phi moi truong cua bac 1
+        double phiMTBac1 = m3Bac1 * 6000 * 0.05;
+
+        // Tinh tien duoc uu dai
+        uuDai = kh->uuDai(phiMTBac1);
+
+        // Tinh VAT sau khi tru tien uu dai
+        tienVAT = (tienNuoc + phiMT - uuDai) * 0.10;
+
+        // Tinh tong tien phai tra
+        tongTien = tienNuoc + phiMT - uuDai + tienVAT;
+    }
+
+    // Lay ma khach hang
+    string getMaKH() {
+        return maKH;
+    }
+
+    // Lay loai khach hang
+    string getLoaiKH() {
+        return loaiKH;
+    }
+
+    // Lay tong tien hoa don
+    double getTongTien() {
+        return tongTien;
+    }
+
+    // Kiem tra trang thai thanh toan
+    bool getTrangThai() {
+        return daThanhToan;
+    }
+
+    // Chuyen trang thai hoa don thanh da thanh toan
+    void thanhToan() {
+        daThanhToan = true;
+    }
+
+    // Hien thi thong tin hoa don
+    void hienThi() {
+        cout << "\n========== HOA DON NUOC ==========\n";
+
+        cout << "Ma hoa don: " << maHD << endl;
+        cout << "Ma khach hang: " << maKH << endl;
+        cout << "Ho ten: " << hoTen << endl;
+        cout << "Loai khach hang: " << loaiKH << endl;
+
+        cout << "Chi so cu: " << chiSoCu << endl;
+        cout << "Chi so moi: " << chiSoMoi << endl;
+        cout << "Luong nuoc tieu thu: " << soM3 << " m3\n";
+
+        cout << "Tien nuoc: " << tienNuoc << " dong\n";
+        cout << "Phi moi truong: " << phiMT << " dong\n";
+        cout << "Tien uu dai: " << uuDai << " dong\n";
+        cout << "Tien VAT: " << tienVAT << " dong\n";
+        cout << "Tong tien: " << tongTien << " dong\n";
+
+        if (daThanhToan) {
+            cout << "Trang thai: Da thanh toan\n";
+        }
+        else {
+            cout << "Trang thai: Chua thanh toan\n";
+        }
+
+        cout << "==================================\n";
+    }
+};
 
 // ==================================================
 // PHAN 5: LOP FACTORY TAO KHACH HANG
