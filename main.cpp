@@ -408,6 +408,398 @@ public:
 // PHAN 6: LOP QUAN LY NUOC
 // ==================================================
 
+class QuanLyNuoc {
+private:
+    // Mang luu danh sach khach hang
+    KhachHang* dsKH[MAX_KH];
+
+    // Mang luu chi so dong ho cua tung khach hang
+    int chiSoCu[MAX_KH];
+    int chiSoMoi[MAX_KH];
+
+    // Kiem tra khach hang da nhap chi so hay chua
+    bool daNhapChiSo[MAX_KH];
+
+    // Kiem tra khach hang da lap hoa don trong ky hay chua
+    bool daLapHoaDon[MAX_KH];
+
+    // Mang luu danh sach hoa don
+    HoaDon dsHD[MAX_HD];
+
+    int soLuongKH;
+    int soLuongHD;
+
+    // Con tro bieu gia dang duoc su dung
+    BieuGia* bieuGia;
+
+public:
+    // Khoi tao du lieu ban dau
+    QuanLyNuoc() {
+        soLuongKH = 0;
+        soLuongHD = 0;
+
+        // Mac dinh su dung bieu gia bac thang
+        bieuGia = new BacThang();
+
+        for (int i = 0; i < MAX_KH; i++) {
+            dsKH[i] = NULL;
+
+            chiSoCu[i] = 0;
+            chiSoMoi[i] = 0;
+
+            daNhapChiSo[i] = false;
+            daLapHoaDon[i] = false;
+        }
+    }
+
+    // Giai phong bo nho khi ket thuc chuong trinh
+    ~QuanLyNuoc() {
+        for (int i = 0; i < soLuongKH; i++) {
+            delete dsKH[i];
+        }
+
+        delete bieuGia;
+    }
+
+    // Tim vi tri khach hang theo ma
+    int timKhachHang(string ma) {
+        for (int i = 0; i < soLuongKH; i++) {
+            if (dsKH[i]->getMaKH() == ma) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Them khach hang vao danh sach
+    void themKhachHang(KhachHang* kh) {
+        if (soLuongKH >= MAX_KH) {
+            cout << "Danh sach khach hang da day!\n";
+            delete kh;
+            return;
+        }
+
+        if (timKhachHang(kh->getMaKH()) != -1) {
+            cout << "Ma khach hang da ton tai!\n";
+            delete kh;
+            return;
+        }
+
+        dsKH[soLuongKH] = kh;
+        soLuongKH++;
+
+        cout << "Them khach hang thanh cong!\n";
+    }
+
+    // Hien thi toan bo danh sach khach hang
+    void hienThiDanhSachKH() {
+        if (soLuongKH == 0) {
+            cout << "Chua co khach hang!\n";
+            return;
+        }
+
+        for (int i = 0; i < soLuongKH; i++) {
+            cout << "\nKhach hang thu " << i + 1 << endl;
+            dsKH[i]->hienThi();
+        }
+    }
+
+    // Nhap chi so dong ho cua ky moi
+    void nhapChiSo() {
+        string ma;
+
+        cout << "Nhap ma khach hang: ";
+        getline(cin, ma);
+
+        int vt = timKhachHang(ma);
+
+        if (vt == -1) {
+            cout << "Khong tim thay khach hang!\n";
+            return;
+        }
+
+        int cu, moi;
+
+        // Neu da co chi so ky truoc thi lay lam chi so cu
+        if (daNhapChiSo[vt]) {
+            cu = chiSoMoi[vt];
+
+            cout << "Chi so cu: " << cu << endl;
+        }
+        else {
+            cout << "Nhap chi so cu: ";
+
+            if (!(cin >> cu)) {
+                cin.clear();
+                cin.ignore(10000, '\n');
+
+                cout << "Chi so khong hop le!\n";
+                return;
+            }
+        }
+
+        cout << "Nhap chi so moi: ";
+
+        if (!(cin >> moi)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+
+            cout << "Chi so khong hop le!\n";
+            return;
+        }
+
+        cin.ignore(10000, '\n');
+
+        // Kiem tra chi so dong ho
+        if (cu < 0 || moi < cu) {
+            cout << "Chi so moi phai lon hon hoac bang chi so cu!\n";
+            return;
+        }
+
+        chiSoCu[vt] = cu;
+        chiSoMoi[vt] = moi;
+
+        daNhapChiSo[vt] = true;
+
+        // Bat dau ky moi nen cho phep lap hoa don moi
+        daLapHoaDon[vt] = false;
+
+        cout << "Nhap chi so thanh cong!\n";
+    }
+
+    // Lap hoa don cho mot khach hang
+    void lapHoaDonMotKhach() {
+        string ma;
+
+        cout << "Nhap ma khach hang: ";
+        getline(cin, ma);
+
+        int vt = timKhachHang(ma);
+
+        if (vt == -1) {
+            cout << "Khong tim thay khach hang!\n";
+            return;
+        }
+
+        if (!daNhapChiSo[vt]) {
+            cout << "Khach hang chua nhap chi so dong ho!\n";
+            return;
+        }
+
+        if (daLapHoaDon[vt]) {
+            cout << "Khach hang da co hoa don trong ky nay!\n";
+            return;
+        }
+
+        if (soLuongHD >= MAX_HD) {
+            cout << "Danh sach hoa don da day!\n";
+            return;
+        }
+
+        HoaDon hd;
+
+        hd.tinhHoaDon(
+            soLuongHD + 1,
+            dsKH[vt],
+            chiSoCu[vt],
+            chiSoMoi[vt],
+            bieuGia
+        );
+
+        dsHD[soLuongHD] = hd;
+        soLuongHD++;
+
+        daLapHoaDon[vt] = true;
+
+        hd.hienThi();
+    }
+
+    // Lap hoa don cho tat ca khach hang da nhap chi so
+    void lapHoaDonToanBo() {
+        bool coHoaDon = false;
+
+        for (int i = 0; i < soLuongKH; i++) {
+            // Bo qua khach hang chua co chi so
+            if (!daNhapChiSo[i]) {
+                continue;
+            }
+
+            // Bo qua khach hang da lap hoa don trong ky
+            if (daLapHoaDon[i]) {
+                continue;
+            }
+
+            if (soLuongHD >= MAX_HD) {
+                cout << "Danh sach hoa don da day!\n";
+                break;
+            }
+
+            HoaDon hd;
+
+            hd.tinhHoaDon(
+                soLuongHD + 1,
+                dsKH[i],
+                chiSoCu[i],
+                chiSoMoi[i],
+                bieuGia
+            );
+
+            dsHD[soLuongHD] = hd;
+            soLuongHD++;
+
+            daLapHoaDon[i] = true;
+
+            hd.hienThi();
+
+            coHoaDon = true;
+        }
+
+        if (!coHoaDon) {
+            cout << "Khong co khach hang nao can lap hoa don!\n";
+        }
+    }
+
+    // Thay doi bieu gia khi chuong trinh dang chay
+    void doiBieuGia() {
+        cout << "\n1. Bieu gia bac thang\n";
+        cout << "2. Bieu gia mot gia\n";
+        cout << "3. Bieu gia theo mua kho\n";
+
+        int chon;
+
+        cout << "Chon bieu gia: ";
+
+        if (!(cin >> chon)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+
+            cout << "Du lieu khong hop le!\n";
+            return;
+        }
+
+        cin.ignore(10000, '\n');
+
+        BieuGia* bgMoi = NULL;
+
+        if (chon == 1) {
+            bgMoi = new BacThang();
+        }
+        else if (chon == 2) {
+            bgMoi = new MotGia();
+        }
+        else if (chon == 3) {
+            bgMoi = new TheoMuaKho();
+        }
+        else {
+            cout << "Lua chon khong hop le!\n";
+            return;
+        }
+
+        // Xoa bieu gia cu va thay bang bieu gia moi
+        delete bieuGia;
+        bieuGia = bgMoi;
+
+        cout << "Doi bieu gia thanh cong!\n";
+    }
+
+    // Hien thi danh sach khach hang con hoa don chua thanh toan
+    void danhSachHoNo() {
+        bool timThay = false;
+
+        cout << "\n========== DANH SACH HO NO ==========\n";
+
+        for (int i = 0; i < soLuongHD; i++) {
+            if (!dsHD[i].getTrangThai()) {
+                cout << "Ma khach hang: " << dsHD[i].getMaKH() << endl;
+
+                cout << "Loai khach hang: "
+                     << dsHD[i].getLoaiKH() << endl;
+
+                cout << "So tien no: "
+                     << dsHD[i].getTongTien() << " dong\n";
+
+                cout << "-----------------------------\n";
+
+                timThay = true;
+            }
+        }
+
+        if (!timThay) {
+            cout << "Khong co khach hang nao dang no!\n";
+        }
+    }
+
+    // Thanh toan cac hoa don chua thanh toan cua mot khach hang
+    void thanhToanHoaDon() {
+        string ma;
+
+        cout << "Nhap ma khach hang: ";
+        getline(cin, ma);
+
+        bool timThay = false;
+
+        for (int i = 0; i < soLuongHD; i++) {
+            if (dsHD[i].getMaKH() == ma &&
+                !dsHD[i].getTrangThai()) {
+
+                dsHD[i].thanhToan();
+                timThay = true;
+            }
+        }
+
+        if (timThay) {
+            cout << "Thanh toan hoa don thanh cong!\n";
+        }
+        else {
+            cout << "Khong tim thay hoa don chua thanh toan!\n";
+        }
+    }
+
+    // Thong ke tong tien da thu theo loai khach hang
+    void thongKeTongThu() {
+        double tongSH = 0;
+        double tongNgheo = 0;
+        double tongKD = 0;
+        double tongSX = 0;
+        double tongTatCa = 0;
+
+        for (int i = 0; i < soLuongHD; i++) {
+            // Chi tinh cac hoa don da thanh toan
+            if (!dsHD[i].getTrangThai()) {
+                continue;
+            }
+
+            double tien = dsHD[i].getTongTien();
+
+            tongTatCa += tien;
+
+            if (dsHD[i].getLoaiKH() == "Sinh hoat") {
+                tongSH += tien;
+            }
+            else if (dsHD[i].getLoaiKH() == "Ho ngheo") {
+                tongNgheo += tien;
+            }
+            else if (dsHD[i].getLoaiKH() == "Kinh doanh") {
+                tongKD += tien;
+            }
+            else if (dsHD[i].getLoaiKH() == "San xuat") {
+                tongSX += tien;
+            }
+        }
+
+        cout << "\n========== THONG KE TONG THU ==========\n";
+
+        cout << "Thu tu sinh hoat: " << tongSH << " dong\n";
+        cout << "Thu tu ho ngheo: " << tongNgheo << " dong\n";
+        cout << "Thu tu kinh doanh: " << tongKD << " dong\n";
+        cout << "Thu tu san xuat: " << tongSX << " dong\n";
+
+        cout << "Tong tien da thu: " << tongTatCa << " dong\n";
+
+        cout << "=======================================\n";
+    }
+};
 
 // ==================================================
 // PHAN 7: CAC HAM NHAP DU LIEU
